@@ -1,3 +1,10 @@
 .env
 venv/
+.venv/
 __pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.coverage
+.coverage.*
+htmlcov/
+.DS_Store

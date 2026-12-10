@@ -3,6 +3,7 @@ import re
 
 def validate_symbol(symbol: str) -> str:
     """Validate and normalize an Indian stock symbol."""
+
     if not isinstance(symbol, str):
         raise ValueError("Stock symbol must be text.")
 
@@ -21,6 +22,7 @@ def validate_symbol(symbol: str) -> str:
 
 def extract_company_info(info: dict) -> dict:
     """Extract useful company details safely."""
+
     if not isinstance(info, dict):
         info = {}
 
@@ -37,12 +39,14 @@ def extract_company_info(info: dict) -> dict:
 
 def normalize_news(raw_news: list) -> list:
     """Convert Yahoo Finance news into a consistent format."""
+
     if not isinstance(raw_news, list):
         return []
 
     news_items = []
 
-    for item in raw_news[:3]:
+    for item in raw_news[:5]:
+
         if not isinstance(item, dict):
             continue
 
@@ -85,3 +89,38 @@ def normalize_news(raw_news: list) -> list:
         })
 
     return news_items
+
+def validate_citations(report, valid_source_ids):
+    """Check whether report citations use valid source IDs."""
+
+    valid_ids = set(valid_source_ids)
+
+    used_ids = set(
+        re.findall(r"\[([A-Z]\d+)\]", report)
+    )
+
+    invalid_ids = sorted(used_ids - valid_ids)
+    missing_ids = sorted(valid_ids - used_ids)
+
+    uncited_claims = []
+
+    for line in report.splitlines():
+        line = line.strip()
+
+        if not line or line.startswith("#"):
+            continue
+
+        if re.search(r"\[([A-Z]\d+)\]", line):
+            continue
+
+        if len(line.split()) >= 5:
+            uncited_claims.append(line)
+
+    return {
+        "valid_citations": sorted(used_ids & valid_ids),
+        "invalid_citations": invalid_ids,
+        "unused_sources": missing_ids,
+        "uncited_claims": uncited_claims,
+        "passed": len(invalid_ids) == 0
+        and len(uncited_claims) == 0
+    }
