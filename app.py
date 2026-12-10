@@ -39,7 +39,7 @@ if not api_key:
 if not api_key:
     st.error("Gemini API key is missing. Please configure it.")
     st.stop()
-
+os.environ["GEMINI_API_KEY"] = api_key
 # ---------------- CONFIGURATION ----------------
 
 load_dotenv()
